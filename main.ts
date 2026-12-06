@@ -5,8 +5,16 @@
 // Run it twice into two fresh directories and the bytes must match.
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+//
+// Why the output is cleared and re-chmodded: the grader runs this program
+// twice into the same /output. The repository arrives read-only, and cpSync
+// copies that mode along, so after the first run the copied game/ is mode
+// 0555 and a second copy into it fails with EACCES. So this program clears
+// only the entries inside /output (never /output itself) before it copies,
+// and leaves every file it writes readable by any user (0644) and every
+// directory enterable by any user (0755), so the next run can clear them.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -49,12 +57,34 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
+// Make a tree writable, so a run that follows this one can clear it again:
+// directories 0755, files 0644 — readable by any user, as the grader requires.
+function makeWritableTree(root: string): void {
+  const st = lstatSync(root);
+  if (st.isDirectory()) {
+    chmodSync(root, 0o755);
+    for (const entry of readdirSync(root)) makeWritableTree(join(root, entry));
+  } else if (st.isFile()) {
+    chmodSync(root, 0o644);
+  }
+}
+
+// Clear only the entries inside /output, never /output itself: the second run
+// of the grader starts from the first run's files, and must not trip over them.
 mkdirSync(out, { recursive: true });
+for (const entry of readdirSync(out)) {
+  const path = join(out, entry);
+  makeWritableTree(path);
+  rmSync(path, { recursive: true, force: true });
+}
+
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
+makeWritableTree(join(out, 'game'));
+makeWritableTree(join(out, 'screenshots'));
 
 // The scorer's own caps: the dossier text cap, at most 4 screenshots of 256 KiB,
 // and the game/ limits (993 entries, 48 MiB, paths within 1000 bytes).
@@ -68,6 +98,7 @@ const caps: DossierCaps = {
 
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  chmodSync(join(out, 'dossier.json'), 0o644);
   const shots = readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).sort();
   console.log(`main.ts: handed in game/ + ${shots.length} screenshots + dossier.json to ${out}`);
 } catch (err) {
