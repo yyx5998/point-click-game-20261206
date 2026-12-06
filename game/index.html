@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雾港灯塔 · The Fogharbour Light — 点击冒险</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="game-shell">
+  <header id="game-header">
+    <h1>雾港灯塔 <span class="en">The Fogharbour Light</span></h1>
+    <p class="tagline">雾夜将至，海雾号正在进港。点亮灯塔，带它回家。</p>
+    <button id="mute-btn" type="button">🔊 声音 (M)</button>
+  </header>
+
+  <div id="stage">
+    <canvas id="scene" width="1280" height="800" aria-label="雾港灯塔的黄昏场景：灯塔、望远镜、木箱和学徒小满"></canvas>
+    <div id="hotspot-tip" role="tooltip"></div>
+
+    <div id="win-overlay" role="dialog" aria-label="通关">
+      <div class="win-card">
+        <h2>灯亮了！</h2>
+        <p>海雾号顺着灯光安全进港。今晚的雾港，又是你守住的。</p>
+        <button id="play-again" type="button">再守一夜</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="dialogue-box" aria-live="polite">
+    <span id="dialogue-speaker">小满</span>
+    <p id="dialogue-text">雾又起来了。今晚海雾号要进港，可灯还是暗的——得先把灯点亮。</p>
+  </section>
+
+  <section id="inventory-bar" aria-label="物品栏">
+    <span id="inventory-label">物品栏</span>
+    <div id="inventory-strip">
+      <button class="inv-slot owned" type="button" data-item="matches" title="火柴：还剩半盒火柴，划得着。">
+        <span class="inv-glyph" data-glyph="match">🔥</span>
+        <span class="inv-name">火柴</span>
+      </button>
+      <button class="inv-slot empty" type="button" data-item="lens" title="透镜：木箱里的备用透镜。">
+        <span class="inv-glyph" data-glyph="lens">🔍</span>
+        <span class="inv-name">透镜</span>
+      </button>
+    </div>
+    <span id="inventory-hint">点物品可拿起它；数字键 1/2/3 点场景里的东西，Tab 切换，Enter 使用</span>
+  </section>
+
+  <footer id="game-footer">
+    <p>原创点击冒险 · 雾港灯塔 —— 场景、角色与台词均为原创。离线可玩，无需联网。</p>
+  </footer>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

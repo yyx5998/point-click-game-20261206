@@ -1,0 +1,230 @@
+/* styles.css — the page around the canvas: header, dialogue box, inventory strip.
+   The painted scene is canvas; everything the player reads is DOM, so it stays crisp. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #141021;
+  color: #f2e9d8;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+#game-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 12px 16px 20px;
+}
+
+#game-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#game-header h1 {
+  margin: 4px 0;
+  font-size: 28px;
+  letter-spacing: 2px;
+}
+
+#game-header h1 .en {
+  font-size: 15px;
+  color: #c9a24a;
+  letter-spacing: 1px;
+}
+
+#game-header .tagline {
+  margin: 4px 0;
+  color: #cbbfa8;
+  font-size: 14px;
+}
+
+#mute-btn {
+  margin-left: auto;
+  background: #2c2a3d;
+  color: #f2e9d8;
+  border: 1px solid #5a4a5e;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+#mute-btn:hover { border-color: #c9a24a; }
+
+#stage {
+  position: relative;
+  width: 100%;
+  border: 2px solid #3a3040;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1b2340;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#hotspot-tip {
+  position: fixed;
+  display: none;
+  background: rgba(20, 20, 34, 0.92);
+  color: #ffe9a8;
+  border: 1px solid #c9a24a;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 13px;
+  pointer-events: none;
+  z-index: 30;
+}
+
+#hotspot-tip.show { display: block; }
+
+#dialogue-box {
+  margin-top: 10px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: rgba(16, 14, 28, 0.88);
+  border: 1px solid #c9a24a;
+  border-radius: 10px;
+  padding: 12px 16px;
+  min-height: 64px;
+}
+
+#dialogue-speaker {
+  flex: none;
+  background: #c9a24a;
+  color: #241a10;
+  font-weight: bold;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+#dialogue-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+#inventory-bar {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(16, 14, 28, 0.82);
+  border: 1px solid #4a3f55;
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+
+#inventory-label {
+  font-size: 13px;
+  color: #cbbfa8;
+  letter-spacing: 2px;
+}
+
+#inventory-strip {
+  display: flex;
+  gap: 10px;
+}
+
+.inv-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #241f33;
+  color: #f2e9d8;
+  border: 2px solid #4a3f55;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.inv-slot .inv-glyph { font-size: 18px; }
+
+.inv-slot.empty {
+  opacity: 0.38;
+  cursor: default;
+  border-style: dashed;
+}
+
+.inv-slot.selected {
+  border-color: #ffd98a;
+  box-shadow: 0 0 0 2px rgba(255, 217, 138, 0.5);
+}
+
+.inv-slot.owned:hover { border-color: #c9a24a; }
+
+#inventory-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: #9a8fa8;
+  text-align: right;
+}
+
+#win-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 8, 20, 0.45);
+  z-index: 20;
+}
+
+#win-overlay.show { display: flex; }
+
+.win-card {
+  background: rgba(20, 16, 34, 0.95);
+  border: 2px solid #ffd98a;
+  border-radius: 14px;
+  padding: 28px 36px;
+  text-align: center;
+  max-width: 440px;
+}
+
+.win-card h2 {
+  margin: 0 0 10px;
+  color: #ffd98a;
+  font-size: 30px;
+  letter-spacing: 4px;
+}
+
+.win-card p {
+  margin: 0 0 18px;
+  line-height: 1.7;
+  color: #f2e9d8;
+}
+
+#play-again {
+  background: #c9a24a;
+  color: #241a10;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 26px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#play-again:hover { background: #ffd98a; }
+
+#game-footer {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #8a7f96;
+}
+
+/* Staged screenshots: the frame is the game itself, no page chrome. */
+body.shot-mode #game-shell { padding: 0; max-width: none; }
+body.shot-mode #game-header,
+body.shot-mode #game-footer { display: none; }
+body.shot-mode #stage { border: none; border-radius: 0; }
